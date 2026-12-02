@@ -82,6 +82,11 @@ namespace Raylib_Dungeon
                 movementOffset.Z += moveMult * Raylib.GetFrameTime();
             }
 
+            /*if(movementOffset.Length() != 0)
+            {
+                movementOffset = Vector3.Normalize(movementOffset) * 0.03f;
+            }*/
+
             //Left as a reminder to do collision.
             /*if (lessonActive("5 + 6 grid world + collision"))
             {
