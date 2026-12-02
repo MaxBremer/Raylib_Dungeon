@@ -7,6 +7,7 @@ namespace Raylib_Dungeon
     internal class Program
     {
         static Camera3D camera;
+        static string camString = "";
         static float moveMult = 1.1f;
 
 
@@ -43,7 +44,7 @@ namespace Raylib_Dungeon
                 Raylib.EndMode3D();
 
                 Raylib.DrawFPS(10, 10);
-                Raylib.DrawText("Cam pos: " + camera.Position.ToString(), 10, 570, 20, Color.DarkGray);
+                Raylib.DrawText("Cam pos: " + camString, 10, 570, 20, Color.DarkGray);
                 
 
                 Raylib.EndDrawing();
@@ -93,7 +94,11 @@ namespace Raylib_Dungeon
                 }
             }*/
 
+            camString = "Speed: " + movementOffset.Length().ToString("F2");
+
             camera.Position += movementOffset;
+
+            camString = camera.Position.ToString("F2") + " " + camString;
         }
     }
 }
