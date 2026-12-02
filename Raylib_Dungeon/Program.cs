@@ -1,11 +1,13 @@
 ﻿using Raylib_cs;
 using System.Numerics;
+using System.Runtime.Intrinsics.X86;
 
 namespace Raylib_Dungeon
 {
     internal class Program
     {
         static Camera3D camera;
+        static float moveMult = 1.1f;
 
 
         static void Main(string[] args)
@@ -36,11 +38,13 @@ namespace Raylib_Dungeon
                 Raylib.BeginMode3D(camera);
 
                 DrawModels();
+                PlayerMovementHandling();
 
                 Raylib.EndMode3D();
 
                 Raylib.DrawFPS(10, 10);
-                Raylib.DrawText("Dungeon", 10, 570, 20, Color.DarkGray);
+                Raylib.DrawText("Cam pos: " + camera.Position.ToString(), 10, 570, 20, Color.DarkGray);
+                
 
                 Raylib.EndDrawing();
             }
@@ -48,11 +52,48 @@ namespace Raylib_Dungeon
             Raylib.CloseWindow();
         }
 
+        //These functions are effectively just organizational.
+
         static void DrawModels()
         {
             Raylib.DrawCubeWires(new Vector3(0, 1, 0), 2, 2, 2, Color.Maroon);
 
             Raylib.DrawGrid(10, 1.0f);
+        }
+
+        static void PlayerMovementHandling()
+        {
+            Vector3 movementOffset = new Vector3(0, 0, 0);
+            if (Raylib.IsKeyDown(KeyboardKey.S))
+            {
+                movementOffset.X += moveMult * Raylib.GetFrameTime();
+            }
+            else if (Raylib.IsKeyDown(KeyboardKey.W))
+            {
+                movementOffset.X -= moveMult * Raylib.GetFrameTime();
+            }
+            if (Raylib.IsKeyDown(KeyboardKey.D))
+            {
+                movementOffset.Z -= moveMult * Raylib.GetFrameTime();
+            }
+            else if (Raylib.IsKeyDown(KeyboardKey.A))
+            {
+                movementOffset.Z += moveMult * Raylib.GetFrameTime();
+            }
+
+            //Left as a reminder to do collision.
+            /*if (lessonActive("5 + 6 grid world + collision"))
+            {
+                var potentialPosition = cubePosition + movementOffset;
+                var playerBB = boundingBoxOfCube(potentialPosition, 2 * collisionEasing);
+                foreach (var bbObj in Walls)
+                {
+                    if (Raylib.CheckCollisionBoxes(playerBB, bbObj.Bounds))
+                        return;
+                }
+            }*/
+
+            camera.Position += movementOffset;
         }
     }
 }
