@@ -26,8 +26,6 @@ namespace Raylib_Dungeon
 
             Raylib.DisableCursor();
 
-            var cubePosition = new Vector3(0, 1, 0);
-
             while (!Raylib.WindowShouldClose())
             {
                 Raylib.UpdateCamera(ref camera, CameraMode.FirstPerson);
@@ -37,9 +35,7 @@ namespace Raylib_Dungeon
 
                 Raylib.BeginMode3D(camera);
 
-                Raylib.DrawCubeWires(cubePosition, 2, 2, 2, Color.Maroon);
-
-                Raylib.DrawGrid(10, 1.0f);
+                DrawModels();
 
                 Raylib.EndMode3D();
 
@@ -50,6 +46,13 @@ namespace Raylib_Dungeon
             }
 
             Raylib.CloseWindow();
+        }
+
+        static void DrawModels()
+        {
+            Raylib.DrawCubeWires(new Vector3(0, 1, 0), 2, 2, 2, Color.Maroon);
+
+            Raylib.DrawGrid(10, 1.0f);
         }
     }
 }
