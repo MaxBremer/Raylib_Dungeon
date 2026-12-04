@@ -6,6 +6,7 @@ namespace Raylib_Dungeon
 {
     internal class Program
     {
+        const float movementSpeed = 5.0f;
         const int towerGridLen = 10;
         const float towerYPos = 5;
         const float minHeight = 4f;
@@ -16,6 +17,7 @@ namespace Raylib_Dungeon
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
 
         static Camera3D camera;
+        static float mouseSensitivity = 0.002f;
 
 
         public class TowerDef
@@ -32,6 +34,7 @@ namespace Raylib_Dungeon
             foreach (var t in Towers)
             {
                 Raylib.DrawCube(t.pos, towerSideLen, t.height, towerSideLen, t.c);
+                Raylib.DrawCubeWires(t.pos, towerSideLen, t.height, towerSideLen, Color.Maroon);
             }
         }
 
@@ -58,8 +61,6 @@ namespace Raylib_Dungeon
 
         static void Main(string[] args)
         {
-            Console.WriteLine("Hello, World!");
-
             Raylib.InitWindow(800, 600, "Dungeoncrawler");
             Raylib.SetTargetFPS(60);
 
@@ -78,7 +79,7 @@ namespace Raylib_Dungeon
 
             while (!Raylib.WindowShouldClose())
             {
-                Raylib.UpdateCamera(ref camera, CameraMode.FirstPerson);
+                CustomCameraMovement();
 
                 Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.RayWhite);
@@ -103,9 +104,40 @@ namespace Raylib_Dungeon
 
         static void DrawModels()
         {
-            Raylib.DrawCubeWires(new Vector3(0, 1, 0), 2, 2, 2, Color.Maroon);
             DrawTowers();
             Raylib.DrawGrid(10, 1.0f);
+        }
+
+        static void CustomCameraMovement()
+        {
+            // Define movement speed and mouse sensitivity
+            float moveSpeed = movementSpeed * Raylib.GetFrameTime();
+
+            // 1. Get Mouse input for looking around
+            Vector2 mouseDelta = Raylib.GetMouseDelta();
+            Raylib.CameraYaw(ref camera, -mouseDelta.X * mouseSensitivity, false);
+            Raylib.CameraPitch(ref camera, -mouseDelta.Y * mouseSensitivity, true, false, false);
+
+            // 2. Capture raw direction inputs
+            float forwardInput = 0.0f;
+            float sidewaysInput = 0.0f;
+
+            if (Raylib.IsKeyDown(KeyboardKey.W)) forwardInput += 1.0f;
+            if (Raylib.IsKeyDown(KeyboardKey.S)) forwardInput -= 1.0f;
+            if (Raylib.IsKeyDown(KeyboardKey.D)) sidewaysInput += 1.0f;
+            if (Raylib.IsKeyDown(KeyboardKey.A)) sidewaysInput -= 1.0f;
+
+            // 3. Normalize the directional input vector so diagonal magnitude is 1
+            Vector2 inputVec = new Vector2(sidewaysInput, forwardInput);
+            if (inputVec.LengthSquared() > 1.0f)
+            {
+                inputVec = Vector2.Normalize(inputVec);
+            }
+
+            // 4. Apply the normalized movement separately to the camera
+            // The third argument keeps the movement locked to the floor plane (true)
+            Raylib.CameraMoveForward(ref camera, inputVec.Y * moveSpeed, true);
+            Raylib.CameraMoveRight(ref camera, inputVec.X * moveSpeed, true);
         }
     }
 }
