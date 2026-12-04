@@ -69,8 +69,8 @@ namespace Raylib_Dungeon
 
             camera = new Camera3D
             {
-                Position = new Vector3(6, 4, 6),
-                Target = new Vector3(0, 1, 0),
+                Position = new Vector3(0, 4, 0),
+                Target = new Vector3(2, 1, 2),
                 Up = new Vector3(0, 1, 0),
                 FovY = 45.0f,
                 Projection = CameraProjection.Perspective
@@ -112,6 +112,8 @@ namespace Raylib_Dungeon
 
             //Ground plane
             Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), GroundColor);
+
+            DungeonStructureDrawer.DrawDungeonWallsAndCeilings();
         }
 
         static void CustomCameraMovement()
