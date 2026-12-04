@@ -6,6 +6,13 @@ using System.Text;
 
 namespace Raylib_Dungeon
 {
+    public enum TileType
+    {
+        NONE,
+        Solid,
+        Empty,
+    }
+
     public class CubeObj
     {
         public Vector3 Position;
@@ -17,15 +24,34 @@ namespace Raylib_Dungeon
 
     public static class DungeonStructureDrawer
     {
+        //0 is empty, 1 is solid
+        public static int[,] DungeonGrid = 
+        {
+            {1, 1, 1,},
+            {1, 0, 0,},
+            {1, 0, 1,},
+        
+        };
+
+        public static List<CubeObj> DungeonWallCubes = new();
+
+        public static float CellSize = 5;
+        public static float CellWallWidth = 2;
+
         public static float WallYPos = 1;
         public static float WallHeight = 3;
+        public static Color WallColor = Color.LightGray;
 
         static Vector3 DungeonCenterPosition = new Vector3(0, 0, 0);
 
         public static void DrawDungeonWallsAndCeilings()
         {
             //All final drawing done here.
-            DrawBoxRoom(30);
+            // DrawBoxRoom(30);
+            foreach (var g in DungeonWallCubes)
+            {
+                DrawCube(g);
+            }
         }
 
         public static void DrawCube(CubeObj cube)
@@ -37,7 +63,7 @@ namespace Raylib_Dungeon
         {
             var halfSide = roomSideLen / 2;
 
-            var wallPositions = new List<Vector3>() { new Vector3(-halfSide, WallYPos, 0), new Vector3(halfSide, WallYPos, 0), new Vector3(0, WallYPos, halfSide), new Vector3(0, WallYPos, -halfSide), };
+            var wallPositions = new List<Vector3>() { new Vector3(-halfSide, WallYPos, 0), new Vector3(halfSide, WallYPos, 0), new Vector3(0, WallYPos, -halfSide), new Vector3(0, WallYPos, halfSide), };
             var wallXZDimensions = new List<(float width, float len)>() {(2, roomSideLen + 2), (2, roomSideLen + 2), (roomSideLen + 2, 2), (roomSideLen + 2, 2)};
 
             var debugColors = new List<Color>() { Color.Red, Color.Blue, Color.Yellow, Color.Green };
@@ -49,5 +75,55 @@ namespace Raylib_Dungeon
             }
 
         }
+
+        public static void InstantiateDungeonGridObjs()
+        {
+            for (int i = 0; i < DungeonGrid.GetLength(0); i++)
+            {
+                for (int j = 0; j < DungeonGrid.GetLength(1); j++)
+                {
+                    InstantiateCell(i, j);
+                }
+            }
+        }
+
+        private static void InstantiateCell(int i, int j)
+        {
+            if (i >= DungeonGrid.GetLength(0) || j >= DungeonGrid.GetLength(1) || DungeonGrid[i,j] == 0)
+                return;
+
+            //-x, +x, -z, +z x is up/down, z is right/left.
+            var wallsToDraw = new List<bool> { false, false, false, false };
+            wallsToDraw[0] = i != 0 && DungeonGrid[i - 1, j] == 0;
+            wallsToDraw[1] = i != DungeonGrid.GetLength(0) - 1 && DungeonGrid[i + 1, j] == 0;
+            wallsToDraw[2] = j != 0 && DungeonGrid[i, j - 1] == 0;
+            wallsToDraw[3] = j != DungeonGrid.GetLength(1) - 1 && DungeonGrid[i, j + 1] == 0;
+
+            var offsets = new List<Vector2> { new Vector2(-1, 0), new Vector2(1, 0), new Vector2(0, -1), new Vector2(0, 1) };
+            for (int w = 0; w < 4; w++)
+            {
+                if (!wallsToDraw[w])
+                    continue;
+
+                var wallObj = new CubeObj();
+                wallObj.Color = WallColor;
+                wallObj.Height = WallHeight;
+
+                var v = offsets[w];
+                var posOffset = CellSize / 2;
+                wallObj.Position = new Vector3((v.X * posOffset) + (i * CellSize), WallYPos, (v.Y * posOffset) + (j * CellSize));
+
+                bool isHorizWall = w < 2;
+                wallObj.Length = isHorizWall ? CellSize + 2 : CellWallWidth;
+                wallObj.Width = isHorizWall ? CellWallWidth : CellSize + 2;
+                DungeonWallCubes.Add(wallObj);
+            }
+        }
+
+        //Draw a given cell:
+        //If empty, skip
+        //If solid, look at adjacent cells, ignoring any that would be outside the array.
+        //for each empty, draw a wall to that side.
+        //Say a cell is sidelength 5. 
     }
 }

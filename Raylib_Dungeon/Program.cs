@@ -77,6 +77,7 @@ namespace Raylib_Dungeon
             };
 
             InitializeTowers();
+            DungeonStructureDrawer.InstantiateDungeonGridObjs();
 
             Raylib.DisableCursor();
 
