@@ -14,6 +14,8 @@ namespace Raylib_Dungeon
         const float towerSideLen = 2;
         const float towerSpacing = 5;
 
+        static float groundLevel => towerYPos - (maxHeight / 2);
+
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
 
         static Camera3D camera;
@@ -40,8 +42,6 @@ namespace Raylib_Dungeon
 
         static void InitializeTowers()
         {
-            float groundLevel = towerYPos - (maxHeight / 2);
-
             for (int i = 0; i < towerGridLen; i++)
             {
                 for (int j = 0; j < towerGridLen; j++)
@@ -104,8 +104,9 @@ namespace Raylib_Dungeon
 
         static void DrawModels()
         {
-            DrawTowers();
+            //DrawTowers();
             Raylib.DrawGrid(10, 1.0f);
+            Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), Color.DarkGreen);
         }
 
         static void CustomCameraMovement()
