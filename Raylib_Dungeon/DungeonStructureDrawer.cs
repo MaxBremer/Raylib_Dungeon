@@ -35,11 +35,12 @@ namespace Raylib_Dungeon
 
         public static List<CubeObj> DungeonWallCubes = new();
 
-        public static float CellSize = 5;
+        public static float CellSize = 10;
         public static float CellWallWidth = 2;
 
-        public static float WallYPos = 1;
-        public static float WallHeight = 3;
+        public static float WallYPos = 0;
+        public static float WallHeight = 10;
+        public static float TrueWallY => WallYPos + (WallHeight / 2);
         public static Color WallColor = Color.LightGray;
 
         static Vector3 DungeonCenterPosition = new Vector3(0, 0, 0);
@@ -111,7 +112,7 @@ namespace Raylib_Dungeon
 
                 var v = offsets[w];
                 var posOffset = CellSize / 2;
-                wallObj.Position = new Vector3((v.X * posOffset) + (i * CellSize), WallYPos, (v.Y * posOffset) + (j * CellSize));
+                wallObj.Position = new Vector3((v.X * posOffset) + (i * CellSize), TrueWallY, (v.Y * posOffset) + (j * CellSize));
 
                 bool isHorizWall = w < 2;
                 wallObj.Length = isHorizWall ? CellSize + 2 : CellWallWidth;
