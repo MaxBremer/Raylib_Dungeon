@@ -107,7 +107,7 @@ namespace Raylib_Dungeon
 
         static void DrawModels()
         {
-            DrawTowers();
+            //DrawTowers();
             Raylib.DrawGrid(10, 1.0f);
 
             //Ground plane
