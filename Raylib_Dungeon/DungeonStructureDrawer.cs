@@ -51,13 +51,8 @@ namespace Raylib_Dungeon
             // DrawBoxRoom(30);
             foreach (var g in DungeonWallCubes)
             {
-                DrawCube(g);
+                Helpers.DrawCube(g);
             }
-        }
-
-        public static void DrawCube(CubeObj cube)
-        {
-            Raylib.DrawCube(cube.Position, cube.Width, cube.Height, cube.Length, cube.Color);
         }
 
         private static void DrawBoxRoom(float roomSideLen)
@@ -72,7 +67,7 @@ namespace Raylib_Dungeon
             for (int i = 0; i < 4; i++)
             {
                 var wallObj = new CubeObj() { Color = debugColors[i], Height = WallHeight, Length = wallXZDimensions[i].len, Width = wallXZDimensions[i].width, Position = wallPositions[i] };
-                DrawCube(wallObj);
+                Helpers.DrawCube(wallObj);
             }
 
         }
@@ -83,12 +78,17 @@ namespace Raylib_Dungeon
             {
                 for (int j = 0; j < DungeonGrid.GetLength(1); j++)
                 {
-                    InstantiateCell(i, j);
+                    InstantiateCellObj(i, j);
                 }
+            }
+
+            foreach (var c in DungeonWallCubes)
+            {
+                Program.PlayerBlockingColliders.Add(Helpers.BoundingBoxFromCube(c));
             }
         }
 
-        private static void InstantiateCell(int i, int j)
+        private static void InstantiateCellObj(int i, int j)
         {
             if (i >= DungeonGrid.GetLength(0) || j >= DungeonGrid.GetLength(1) || DungeonGrid[i,j] == 0)
                 return;

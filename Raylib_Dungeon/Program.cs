@@ -6,22 +6,29 @@ namespace Raylib_Dungeon
 {
     internal class Program
     {
+        public static List<BoundingBox> PlayerBlockingColliders = new();
+
         //Ground plane
         static Color GroundColor = new Color(172, 182, 188);
 
         const float movementSpeed = 5.0f;
+        #region Towers
         const int towerGridLen = 10;
         const float towerYPos = 5;
         const float minHeight = 4f;
         const float maxHeight = 8.5f;
         const float towerSideLen = 2;
         const float towerSpacing = 5;
+        #endregion
+
+        const float playerRadius = 1;
 
         static float groundLevel => towerYPos - (maxHeight / 2);
 
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
 
         static Camera3D camera;
+        static BoundingBox PlayerBounds;
         static float mouseSensitivity = 0.002f;
 
 
@@ -67,14 +74,19 @@ namespace Raylib_Dungeon
             Raylib.InitWindow(800, 600, "Dungeoncrawler");
             Raylib.SetTargetFPS(60);
 
+            var camStartPos = new Vector3(0, 4, 0);
+
             camera = new Camera3D
             {
-                Position = new Vector3(0, 4, 0),
+                Position = camStartPos,
                 Target = new Vector3(2, 1, 2),
                 Up = new Vector3(0, 1, 0),
                 FovY = 45.0f,
                 Projection = CameraProjection.Perspective
             };
+
+            var playerRadVec = Vector3.One * playerRadius;
+            PlayerBounds = new BoundingBox(camStartPos - playerRadVec, camStartPos + playerRadVec);
 
             InitializeTowers();
             DungeonStructureDrawer.InstantiateDungeonGridObjs();
@@ -119,15 +131,16 @@ namespace Raylib_Dungeon
 
         static void CustomCameraMovement()
         {
-            // Define movement speed and mouse sensitivity
             float moveSpeed = movementSpeed * Raylib.GetFrameTime();
 
-            // 1. Get Mouse input for looking around
+            // 1. Mouse input
             Vector2 mouseDelta = Raylib.GetMouseDelta();
-            Raylib.CameraYaw(ref camera, -mouseDelta.X * mouseSensitivity, false);
-            Raylib.CameraPitch(ref camera, -mouseDelta.Y * mouseSensitivity, true, false, false);
 
-            // 2. Capture raw direction inputs
+            Raylib.CameraYaw(ref camera, -mouseDelta.X * mouseSensitivity, false);
+            Raylib.CameraPitch(ref camera, -mouseDelta.Y * mouseSensitivity,
+                true, false, false);
+
+            // 2. Capture directional inputs
             float forwardInput = 0.0f;
             float sidewaysInput = 0.0f;
 
@@ -136,17 +149,52 @@ namespace Raylib_Dungeon
             if (Raylib.IsKeyDown(KeyboardKey.D)) sidewaysInput += 1.0f;
             if (Raylib.IsKeyDown(KeyboardKey.A)) sidewaysInput -= 1.0f;
 
-            // 3. Normalize the directional input vector so diagonal magnitude is 1
+            // 3. Normalize directional input
             Vector2 inputVec = new Vector2(sidewaysInput, forwardInput);
+
             if (inputVec.LengthSquared() > 1.0f)
             {
                 inputVec = Vector2.Normalize(inputVec);
             }
 
-            // 4. Apply the normalized movement separately to the camera
-            // The third argument keeps the movement locked to the floor plane (true)
-            Raylib.CameraMoveForward(ref camera, inputVec.Y * moveSpeed, true);
-            Raylib.CameraMoveRight(ref camera, inputVec.X * moveSpeed, true);
+            // 4. Calculate proposed movement using a temporary camera
+            Camera3D proposedCamera = camera;
+
+            Raylib.CameraMoveForward(ref proposedCamera, inputVec.Y * moveSpeed, true);
+            Raylib.CameraMoveRight(ref proposedCamera, inputVec.X * moveSpeed, true);
+
+            Vector3 displacement = proposedCamera.Position - camera.Position;
+
+            // 5. Resolve movement independently along each world axis
+            TryMovePlayer(new Vector3(displacement.X, 0, 0));
+            TryMovePlayer(new Vector3(0, 0, displacement.Z));
+        }
+
+        static bool TryMovePlayer(Vector3 displacement)
+        {
+            if (displacement == Vector3.Zero)
+                return true;
+
+            BoundingBox proposedBounds = new BoundingBox(
+                PlayerBounds.Min + displacement,
+                PlayerBounds.Max + displacement
+            );
+
+            foreach (BoundingBox collider in PlayerBlockingColliders)
+            {
+                if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
+                {
+                    return false;
+                }
+            }
+
+            // No collision, commit the movement
+            PlayerBounds = proposedBounds;
+
+            camera.Position += displacement;
+            camera.Target += displacement;
+
+            return true;
         }
     }
 }
