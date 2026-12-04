@@ -6,6 +6,9 @@ namespace Raylib_Dungeon
 {
     internal class Program
     {
+        //Ground plane
+        static Color GroundColor = new Color(172, 182, 188);
+
         const float movementSpeed = 5.0f;
         const int towerGridLen = 10;
         const float towerYPos = 5;
@@ -104,9 +107,11 @@ namespace Raylib_Dungeon
 
         static void DrawModels()
         {
-            //DrawTowers();
+            DrawTowers();
             Raylib.DrawGrid(10, 1.0f);
-            Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), Color.DarkGreen);
+
+            //Ground plane
+            Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), GroundColor);
         }
 
         static void CustomCameraMovement()
