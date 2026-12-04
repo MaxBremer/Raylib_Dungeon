@@ -6,14 +6,12 @@ namespace Raylib_Dungeon
 {
     internal class Program
     {
-        const int towerGridLen = 5;
-        const float towerYPos = 3;
-        const float minHeight = 3f;
-        const float maxHeight = 6.5f;
-
-        //Quick math: maxheight is 6.5. We want all on same ground, all have to be on 6.5 ground.
-        //6.5 ground is ypos - 3.25. So for ypos of 3, -0.25.
-        //To GET a tower on that ground, it needs to be towerY - (1/2 towerheight) = -0.25
+        const int towerGridLen = 10;
+        const float towerYPos = 5;
+        const float minHeight = 4f;
+        const float maxHeight = 8.5f;
+        const float towerSideLen = 2;
+        const float towerSpacing = 5;
 
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
 
@@ -33,7 +31,7 @@ namespace Raylib_Dungeon
         {
             foreach (var t in Towers)
             {
-                Raylib.DrawCube(t.pos, 2, t.height, 2, t.c);
+                Raylib.DrawCube(t.pos, towerSideLen, t.height, towerSideLen, t.c);
             }
         }
 
@@ -49,7 +47,7 @@ namespace Raylib_Dungeon
                     var yPos = groundLevel + (tHeight / 2);
                     var t = new TowerDef
                     {
-                        pos = new Vector3(i * 3, yPos, j * 3),//3 mult leaves gaps
+                        pos = new Vector3(i * towerSpacing, yPos, j * towerSpacing),
                         c = colorOpts.ElementAt(Random.Shared.Next(colorOpts.Count())),
                         height = tHeight
                     };
