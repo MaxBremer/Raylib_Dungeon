@@ -27,10 +27,10 @@ namespace Raylib_Dungeon
         //0 is empty, 1 is solid
         public static int[,] DungeonGrid = 
         {
-            {1, 1, 1,},
+            {0, 0, 1,},
             {1, 0, 0,},
             {1, 0, 1,},
-        
+            //Player starts top left corner I think??
         };
 
         public static List<CubeObj> DungeonWallCubes = new();
