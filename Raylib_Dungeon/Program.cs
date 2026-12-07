@@ -1,7 +1,5 @@
 ﻿using Raylib_cs;
-//using System.Drawing;
 using System.Numerics;
-using System.Runtime.Intrinsics.X86;
 
 namespace Raylib_Dungeon
 {
@@ -31,7 +29,7 @@ namespace Raylib_Dungeon
         const int crosshairSize = 10;
         static Color crosshairColor = Color.Green;
 
-        static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
+        //static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
         static List<Vector3> testCubeInteracts = new() { new Vector3(3, 3, 3), new Vector3(3, 6, 3), new Vector3(3, 9, 3), };
 
         static Camera3D camera;
@@ -47,9 +45,9 @@ namespace Raylib_Dungeon
             public Color c;
         }
 
-        static List<TowerDef> Towers = new();
+        //static List<TowerDef> Towers = new();
 
-        static void DrawTowers()
+        /*static void DrawTowers()
         {
             foreach (var t in Towers)
             {
@@ -75,7 +73,7 @@ namespace Raylib_Dungeon
                     Towers.Add(t);
                 }
             }
-        }
+        }*/
 
         static void Main(string[] args)
         {
@@ -188,7 +186,7 @@ namespace Raylib_Dungeon
 
         static void Initialize()
         {
-            InitializeTowers();
+            //InitializeTowers();
             foreach (var pos in testCubeInteracts)
             {
                 TestCubeInteractible(pos.X, pos.Y, pos.Z);
