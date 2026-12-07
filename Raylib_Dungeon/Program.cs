@@ -7,7 +7,9 @@ namespace Raylib_Dungeon
 {
     internal class Program
     {
-        public static List<BoundingBox> PlayerBlockingColliders = new();
+        public static List<BoundingBox> MazeWallColliders = new();
+        public static List<BoundingBox> InteractableColliders = new();
+        public static Dictionary<int, IInteractable> Interactables = new();
 
         //Ground plane
         static Color GroundColor = new Color(172, 182, 188);
@@ -30,11 +32,13 @@ namespace Raylib_Dungeon
         static Color crosshairColor = Color.Green;
 
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
+        static List<Vector3> testCubeInteracts = new() { new Vector3(3, 3, 3), new Vector3(3, 6, 3), new Vector3(3, 9, 3), };
 
         static Camera3D camera;
         static BoundingBox PlayerBounds;
         static float mouseSensitivity = 0.002f;
-
+        static Vector2 CenterPos => new Vector2(Raylib.GetScreenWidth() / 2, Raylib.GetScreenHeight() / 2);
+        static IInteractable? CurrentlyAimedAt;
 
         public class TowerDef
         {
@@ -105,6 +109,11 @@ namespace Raylib_Dungeon
 
                 Raylib.BeginMode3D(camera);
 
+                CheckMouseOverInteractable();
+                if (Raylib.IsKeyPressed(KeyboardKey.E) && CurrentlyAimedAt != null)
+                {
+                    CurrentlyAimedAt.Interact();
+                }
                 DrawModels();
 
                 Raylib.EndMode3D();
@@ -117,12 +126,88 @@ namespace Raylib_Dungeon
             Raylib.CloseWindow();
         }
 
+        public static void InstantiateInteractable(IInteractable inter, bool isSolid)
+        {
+            if (Interactables.ContainsKey(inter.Id))
+                return;
+
+            Interactables.Add(inter.Id, inter);
+
+            if (isSolid)
+                InteractableColliders.Add(inter.Bounds);
+
+        }
+
+
+
+        static void CheckMouseOverInteractable()
+        {
+            var potentialInteractable = GetPotentialInteractableAimedAt();
+            if(potentialInteractable != null && potentialInteractable != CurrentlyAimedAt)
+            {
+                if (CurrentlyAimedAt != null)
+                    CurrentlyAimedAt.MouseLeaves();
+                potentialInteractable.MouseOver();
+                CurrentlyAimedAt = potentialInteractable;
+            }else if(potentialInteractable == null && CurrentlyAimedAt != null)
+            {
+                CurrentlyAimedAt.MouseLeaves();
+                CurrentlyAimedAt = null;
+            }
+        }
+
+        public static IInteractable? GetPotentialInteractableAimedAt()
+        {
+            var aimRay = Raylib.GetScreenToWorldRay(CenterPos, camera);
+            //first, does it hit any interactable?
+            var options = new List<IInteractable>();
+            float leastDist = (float)Int32.MaxValue;
+            IInteractable? foundResult = null;
+            foreach (var opt in Interactables.Values)
+            {
+                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, opt.Bounds);
+                if(coll.Hit && coll.Distance < leastDist)
+                {
+                    leastDist = coll.Distance;
+                    foundResult = opt;
+                }
+            }
+
+            //second, does it hit a wall before an interactable?
+            foreach (var wallBox in MazeWallColliders)
+            {
+                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, wallBox);
+                if (coll.Hit && coll.Distance < leastDist)
+                    return null;
+            }
+
+            return foundResult;
+        }
+
         //These functions are effectively just organizational.
 
         static void Initialize()
         {
             InitializeTowers();
+            foreach (var pos in testCubeInteracts)
+            {
+                TestCubeInteractible(pos.X, pos.Y, pos.Z);
+            }
             DungeonStructureDrawer.InstantiateDungeonGridObjs();
+        }
+
+        static void TestCubeInteractible(float x, float y, float z)
+        {
+            var cIObj = new CubeObj
+            {
+                Color = Color.Red,
+                Position = new Vector3(x, y, z),
+                Height = 2,
+                Width = 2,
+                Length = 2
+            };
+            var cInt = new CubeInteractable(cIObj, Color.Yellow);
+            InstantiateInteractable(cInt, true);
         }
 
         static void DrawModels()
@@ -134,6 +219,14 @@ namespace Raylib_Dungeon
             Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), GroundColor);
 
             DungeonStructureDrawer.DrawDungeonWallsAndCeilings();
+
+            foreach (var inter in Interactables.Values)
+            {
+                if(inter is CubeInteractable cI)
+                {
+                    Helpers.DrawCube(cI.Cube);
+                }
+            }
         }
 
         static void DrawUI()
@@ -199,7 +292,7 @@ namespace Raylib_Dungeon
                 PlayerBounds.Max + displacement
             );
 
-            foreach (BoundingBox collider in PlayerBlockingColliders)
+            foreach (BoundingBox collider in MazeWallColliders.Union(InteractableColliders))
             {
                 if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
                 {

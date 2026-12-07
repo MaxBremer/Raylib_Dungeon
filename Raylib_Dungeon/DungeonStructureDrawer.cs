@@ -13,14 +13,7 @@ namespace Raylib_Dungeon
         Empty,
     }
 
-    public class CubeObj
-    {
-        public Vector3 Position;
-        public float Width;
-        public float Height;
-        public float Length;
-        public Color Color;
-    }
+    
 
     public static class DungeonStructureDrawer
     {
@@ -84,7 +77,7 @@ namespace Raylib_Dungeon
 
             foreach (var c in DungeonWallCubes)
             {
-                Program.PlayerBlockingColliders.Add(Helpers.BoundingBoxFromCube(c));
+                Program.MazeWallColliders.Add(Helpers.BoundingBoxFromCube(c));
             }
         }
 
