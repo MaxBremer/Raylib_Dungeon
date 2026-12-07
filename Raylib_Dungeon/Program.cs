@@ -1,4 +1,5 @@
 ﻿using Raylib_cs;
+//using System.Drawing;
 using System.Numerics;
 using System.Runtime.Intrinsics.X86;
 
@@ -24,6 +25,9 @@ namespace Raylib_Dungeon
         const float playerRadius = 1;
 
         static float groundLevel => towerYPos - (maxHeight / 2);
+
+        const int crosshairSize = 10;
+        static Color crosshairColor = Color.Green;
 
         static List<Color> colorOpts = new() { Color.DarkGreen, Color.Green, Color.Gray, Color.DarkGray, Color.LightGray};
 
@@ -88,8 +92,7 @@ namespace Raylib_Dungeon
             var playerRadVec = Vector3.One * playerRadius;
             PlayerBounds = new BoundingBox(camStartPos - playerRadVec, camStartPos + playerRadVec);
 
-            InitializeTowers();
-            DungeonStructureDrawer.InstantiateDungeonGridObjs();
+            Initialize();
 
             Raylib.DisableCursor();
 
@@ -106,10 +109,8 @@ namespace Raylib_Dungeon
 
                 Raylib.EndMode3D();
 
-                Raylib.DrawFPS(10, 10);
-                Raylib.DrawText("Cam pos: " + camera.Position.ToString("F2"), 10, 570, 20, Color.DarkGray);
+                DrawUI();
                 
-
                 Raylib.EndDrawing();
             }
 
@@ -117,6 +118,12 @@ namespace Raylib_Dungeon
         }
 
         //These functions are effectively just organizational.
+
+        static void Initialize()
+        {
+            InitializeTowers();
+            DungeonStructureDrawer.InstantiateDungeonGridObjs();
+        }
 
         static void DrawModels()
         {
@@ -127,6 +134,18 @@ namespace Raylib_Dungeon
             Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), GroundColor);
 
             DungeonStructureDrawer.DrawDungeonWallsAndCeilings();
+        }
+
+        static void DrawUI()
+        {
+            Raylib.DrawFPS(10, 10);
+            Raylib.DrawText("Cam pos: " + camera.Position.ToString("F2"), 10, 570, 20, Color.DarkGray);
+
+            int centerX = Raylib.GetScreenWidth() / 2;
+            int centerY = Raylib.GetScreenHeight() / 2;
+
+            Raylib.DrawLine(centerX - crosshairSize, centerY, centerX + crosshairSize, centerY, crosshairColor);
+            Raylib.DrawLine(centerX, centerY - crosshairSize, centerX, centerY + crosshairSize, crosshairColor);
         }
 
         static void CustomCameraMovement()
