@@ -23,6 +23,7 @@ namespace Raylib_Dungeon
         #endregion
 
         const float playerRadius = 1;
+        const float interactionRange = 20;
 
         static float groundLevel => towerYPos - (maxHeight / 2);
 
@@ -158,8 +159,7 @@ namespace Raylib_Dungeon
         {
             var aimRay = Raylib.GetScreenToWorldRay(CenterPos, camera);
             //first, does it hit any interactable?
-            var options = new List<IInteractable>();
-            float leastDist = (float)Int32.MaxValue;
+            float leastDist = interactionRange;
             IInteractable? foundResult = null;
             foreach (var opt in Interactables.Values)
             {
