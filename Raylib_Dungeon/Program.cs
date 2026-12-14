@@ -1,13 +1,16 @@
 ﻿using Raylib_cs;
+using Raylib_Dungeon.Interfaces;
 using System.Numerics;
 
 namespace Raylib_Dungeon
 {
     internal class Program
     {
-        public static List<BoundingBox> MazeWallColliders = new();
-        public static List<IInteractable> InteractablesWithColliders = new();
-        public static Dictionary<int, IInteractable> Interactables = new();
+
+        //Registries
+        public static List<IRenderable> Renderables = new();
+        public static List<ICollidable> Collidables = new();
+        public static List<IInteractable> Interactables = new();
 
         //Ground plane
         static Color GroundColor = new Color(172, 182, 188);
@@ -121,16 +124,14 @@ namespace Raylib_Dungeon
             Raylib.CloseWindow();
         }
 
-        public static void InstantiateInteractable(IInteractable inter, bool isSolid)
+        public static void Register(object item)
         {
-            if (Interactables.ContainsKey(inter.Id))
-                return;
-
-            Interactables.Add(inter.Id, inter);
-
-            if (isSolid)
-                InteractablesWithColliders.Add(inter);
-
+            if (item is IRenderable r)
+                Renderables.Add(r);
+            if (item is ICollidable c)
+                Collidables.Add(c);
+            if (item is IInteractable i)
+                Interactables.Add(i);
         }
 
         static void HandleInteractionInput()
@@ -163,9 +164,9 @@ namespace Raylib_Dungeon
             //first, does it hit any interactable?
             float leastDist = interactionRange;
             IInteractable? foundResult = null;
-            foreach (var opt in Interactables.Values)
+            foreach (var opt in Interactables)
             {
-                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, opt.Bounds);
+                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, opt.InteractionBounds);
                 if(coll.Hit && coll.Distance < leastDist)
                 {
                     leastDist = coll.Distance;
@@ -174,10 +175,10 @@ namespace Raylib_Dungeon
             }
 
             //second, does it hit a wall before an interactable?
-            foreach (var wallBox in MazeWallColliders)
+            foreach (var wallBox in Collidables)
             {
-                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, wallBox);
-                if (coll.Hit && coll.Distance < leastDist)
+                RayCollision coll = Raylib.GetRayCollisionBox(aimRay, wallBox.Bounds);
+                if (coll.Hit && coll.Distance < leastDist && wallBox != foundResult)
                     return null;
             }
 
@@ -207,7 +208,7 @@ namespace Raylib_Dungeon
                 Length = 2
             };
             var cInt = new CubeInteractable(cIObj, Color.Yellow);
-            InstantiateInteractable(cInt, true);
+            Register(cInt);
         }
 
         static void DrawModels()
@@ -218,14 +219,10 @@ namespace Raylib_Dungeon
             //Ground plane
             Raylib.DrawPlane(new Vector3(0, groundLevel, 0), new Vector2(1000, 1000), GroundColor);
 
-            DungeonStructureDrawer.DrawDungeonWallsAndCeilings();
-
-            foreach (var inter in Interactables.Values)
+            //Draw Renderables
+            foreach (var r in Renderables)
             {
-                if(inter is CubeInteractable cI)
-                {
-                    Helpers.DrawCube(cI.Cube);
-                }
+                r.Draw();
             }
         }
 
@@ -292,17 +289,17 @@ namespace Raylib_Dungeon
                 PlayerBounds.Max + displacement
             );
 
-            foreach (BoundingBox coll in MazeWallColliders)
+            foreach (ICollidable coll in Collidables)
             {
-                if (Raylib.CheckCollisionBoxes(proposedBounds, coll))
+                if (Raylib.CheckCollisionBoxes(proposedBounds, coll.Bounds))
                     return false;
             }
 
-            foreach (BoundingBox collider in InteractablesWithColliders.Select(x => x.Bounds))
-            {
-                if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
-                    return false;
-            }
+            //foreach (BoundingBox collider in InteractablesWithColliders.Select(x => x.InteractionBounds))
+            //{
+            //    if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
+            //        return false;
+            //}
 
             // No collision, commit the movement
             PlayerBounds = proposedBounds;

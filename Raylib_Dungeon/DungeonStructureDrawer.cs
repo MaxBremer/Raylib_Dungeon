@@ -75,10 +75,10 @@ namespace Raylib_Dungeon
                 }
             }
 
-            foreach (var c in DungeonWallCubes)
+            /*foreach (var c in DungeonWallCubes)
             {
                 Program.MazeWallColliders.Add(Helpers.BoundingBoxFromCube(c));
-            }
+            }*/
         }
 
         private static void InstantiateCellObj(int i, int j)
@@ -110,7 +110,8 @@ namespace Raylib_Dungeon
                 bool isHorizWall = w < 2;
                 wallObj.Length = isHorizWall ? CellSize + 2 : CellWallWidth;
                 wallObj.Width = isHorizWall ? CellWallWidth : CellSize + 2;
-                DungeonWallCubes.Add(wallObj);
+                //DungeonWallCubes.Add(wallObj);
+                Program.Register(wallObj);
             }
         }
 

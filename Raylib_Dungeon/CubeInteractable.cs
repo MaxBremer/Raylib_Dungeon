@@ -1,11 +1,12 @@
 ﻿using Raylib_cs;
+using Raylib_Dungeon.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace Raylib_Dungeon
 {
-    public class CubeInteractable : IInteractable
+    public class CubeInteractable : IInteractable, IRenderable, ICollidable
     {
         static int Counter = 1;
         private int _id;
@@ -24,9 +25,11 @@ namespace Raylib_Dungeon
 
         public CubeObj Cube;
 
-        public BoundingBox Bounds => Cube.Bounds;
+        public BoundingBox InteractionBounds => Cube.Bounds;
 
         public int Id => _id;
+
+        public BoundingBox Bounds => Cube.Bounds;
 
         public void Interact()
         {
@@ -44,6 +47,11 @@ namespace Raylib_Dungeon
         {
             Cube.Color = _defaultColor;
             _canMouseOver = true;
+        }
+
+        public void Draw()
+        {
+            Helpers.DrawCube(Cube);
         }
     }
 }
