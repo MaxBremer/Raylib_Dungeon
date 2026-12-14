@@ -6,7 +6,7 @@ namespace Raylib_Dungeon
     internal class Program
     {
         public static List<BoundingBox> MazeWallColliders = new();
-        public static List<BoundingBox> InteractableColliders = new();
+        public static List<IInteractable> InteractablesWithColliders = new();
         public static Dictionary<int, IInteractable> Interactables = new();
 
         //Ground plane
@@ -129,7 +129,7 @@ namespace Raylib_Dungeon
             Interactables.Add(inter.Id, inter);
 
             if (isSolid)
-                InteractableColliders.Add(inter.Bounds);
+                InteractablesWithColliders.Add(inter);
 
         }
 
@@ -292,7 +292,7 @@ namespace Raylib_Dungeon
                 PlayerBounds.Max + displacement
             );
 
-            foreach (BoundingBox collider in MazeWallColliders.Union(InteractableColliders))
+            foreach (BoundingBox collider in MazeWallColliders.Union(InteractablesWithColliders.Select(x => x.Bounds)))
             {
                 if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
                 {
