@@ -295,17 +295,13 @@ namespace Raylib_Dungeon
             foreach (BoundingBox coll in MazeWallColliders)
             {
                 if (Raylib.CheckCollisionBoxes(proposedBounds, coll))
-                {
                     return false;
-                }
             }
 
             foreach (BoundingBox collider in InteractablesWithColliders.Select(x => x.Bounds))
             {
                 if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
-                {
                     return false;
-                }
             }
 
             // No collision, commit the movement
