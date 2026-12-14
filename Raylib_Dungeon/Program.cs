@@ -101,24 +101,20 @@ namespace Raylib_Dungeon
 
             while (!Raylib.WindowShouldClose())
             {
+                // INPUT / UPDATE
                 CustomCameraMovement();
+                CheckMouseOverInteractable();
+                HandleInteractionInput();
 
+                // RENDER
                 Raylib.BeginDrawing();
                 Raylib.ClearBackground(Color.RayWhite);
 
                 Raylib.BeginMode3D(camera);
-
-                CheckMouseOverInteractable();
-                if (Raylib.IsKeyPressed(KeyboardKey.E) && CurrentlyAimedAt != null)
-                {
-                    CurrentlyAimedAt.Interact();
-                }
                 DrawModels();
-
                 Raylib.EndMode3D();
 
                 DrawUI();
-                
                 Raylib.EndDrawing();
             }
 
@@ -137,7 +133,13 @@ namespace Raylib_Dungeon
 
         }
 
-
+        static void HandleInteractionInput()
+        {
+            if (Raylib.IsKeyPressed(KeyboardKey.E) && CurrentlyAimedAt != null)
+            {
+                CurrentlyAimedAt.Interact();
+            }
+        }
 
         static void CheckMouseOverInteractable()
         {
