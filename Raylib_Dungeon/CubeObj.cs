@@ -13,5 +13,7 @@ namespace Raylib_Dungeon
         public float Height;
         public float Length;
         public Color Color;
+
+        public BoundingBox Bounds => Helpers.BoundingBoxFromCube(Position, Width, Height, Length);
     }
 }

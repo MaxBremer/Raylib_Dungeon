@@ -17,7 +17,6 @@ namespace Raylib_Dungeon
         {
             Cube = myCube;
             _defaultColor = Cube.Color;
-            Bounds = Helpers.BoundingBoxFromCube(Cube);
             _hoverColor = onHoverColor;
             _id = Counter;
             Counter += 1;
@@ -25,7 +24,7 @@ namespace Raylib_Dungeon
 
         public CubeObj Cube;
 
-        public BoundingBox Bounds { get; private set; }
+        public BoundingBox Bounds => Cube.Bounds;
 
         public int Id => _id;
 
