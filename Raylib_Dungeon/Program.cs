@@ -292,7 +292,15 @@ namespace Raylib_Dungeon
                 PlayerBounds.Max + displacement
             );
 
-            foreach (BoundingBox collider in MazeWallColliders.Union(InteractablesWithColliders.Select(x => x.Bounds)))
+            foreach (BoundingBox coll in MazeWallColliders)
+            {
+                if (Raylib.CheckCollisionBoxes(proposedBounds, coll))
+                {
+                    return false;
+                }
+            }
+
+            foreach (BoundingBox collider in InteractablesWithColliders.Select(x => x.Bounds))
             {
                 if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
                 {
