@@ -134,6 +134,16 @@ namespace Raylib_Dungeon
                 Interactables.Add(i);
         }
 
+        public static void UnRegister(object item)
+        {
+            if (item is IRenderable r && Renderables.Contains(r))
+                Renderables.Remove(r);
+            if (item is ICollidable c && Collidables.Contains(c))
+                Collidables.Remove(c);
+            if (item is IInteractable i && Interactables.Contains(i))
+                Interactables.Remove(i);
+        }
+
         static void HandleInteractionInput()
         {
             if (Raylib.IsKeyPressed(KeyboardKey.E) && CurrentlyAimedAt != null)
@@ -294,12 +304,6 @@ namespace Raylib_Dungeon
                 if (Raylib.CheckCollisionBoxes(proposedBounds, coll.Bounds))
                     return false;
             }
-
-            //foreach (BoundingBox collider in InteractablesWithColliders.Select(x => x.InteractionBounds))
-            //{
-            //    if (Raylib.CheckCollisionBoxes(proposedBounds, collider))
-            //        return false;
-            //}
 
             // No collision, commit the movement
             PlayerBounds = proposedBounds;
